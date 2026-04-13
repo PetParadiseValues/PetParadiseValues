@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pet Paradise Value List</title>
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #0b0f1a;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+header {
+    background: #141c2a;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+    color: #60a5fa;
+    letter-spacing: 1px;
+}
+
+nav button {
+    margin-left: 10px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    border: none;
+    background: #2563eb;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+nav button:hover { background: #3b82f6; transform: translateY(-2px); }
+
+#totalPets {
+    text-align: center;
+    margin: 10px 0;
+    font-size: 16px;
+    color: #60a5fa;
+}
+
+#search-container {
+    text-align: center;
+    margin: 10px 0;
+}
+
+#search {
+    width: 60%;
+    max-width: 450px;
+    padding: 12px 16px;
+    border-radius: 25px;
+    border: none;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    font-size: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    transition: 0.3s;
+}
+
+#search::placeholder { color: rgba(255,255,255,0.6); }
+#search:focus { background: rgba(255,255,255,0.15); outline: none; box-shadow: 0 0 12px rgba(96,165,250,0.5); }
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    background: #1c2433;
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    transition: 0.2s;
+    border: 1px solid #2e3a50;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    background: #1e293b;
+}
+
+.card img {
+    width: 140px;
+    height: 140px;
+    object-fit: contain;
+    margin-bottom: 10px;
+}
+
+.name {
+    font-weight: bold;
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.price {
+    font-size: 14px;
+    color: #bfc5d1;
+    margin-bottom: 4px;
+}
+
+.demand-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 6px;
+    color: #fff;
+}
+
+.high { background-color: #4caf50; }        
+.medium { background-color: #2196f3; }      
+.low { background-color: #ff9800; }         
+.terrible { background-color: #f44336; }
+
+#loginModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(3px);
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+}
+
+#loginModal div {
+    background: #0f172a;
+    padding: 35px 30px;
+    border-radius: 16px;
+    width: 360px;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.6), 0 0 15px rgba(59,130,246,0.3);
+    border: 1px solid #3b82f6;
+}
+
+#loginModal h2 {
+    font-size: 24px;
+    color: #60a5fa;
+    margin-bottom: 20px;
+}
+
+#loginModal input {
+    display: block;
+    margin: 12px auto;
+    padding: 10px;
+    width: 90%;
+    border-radius: 10px;
+    border: 1px solid #3b82f6;
+    background: #0a0f20;
+    color: #fff;
+    font-size: 15px;
+    text-align: center;
+    transition: 0.2s;
+}
+
+#loginModal input:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 10px rgba(96,165,250,0.5);
+    outline: none;
+}
+
+#loginModal button {
+    margin-top: 15px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: none;
+    background: #2563eb;
+    color: #fff;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#loginModal button:hover {
+    background: #3b82f6;
+}
+
+.close-login {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #fff;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.close-login:hover { opacity: 1; }
+
+.admin-panel {
+    display: none;
+    position: fixed;
+    z-index: 150;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: #0f172a;
+    width: 80%;
+    max-height: 80%;
+    border-radius: 16px;
+    padding: 20px;
+    overflow-y: auto;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.8), 0 0 15px rgba(59,130,246,0.4);
+    border: 1px solid #3b82f6;
+}
+
+.admin-panel h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #60a5fa;
+}
+
+.pet-admin-card {
+    background: #1c2433;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.pet-admin-card img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    border-radius: 8px;
+    border: 1px solid #2e3a50;
+}
+
+.pet-admin-info input {
+    width: 100%;
+    margin-bottom: 6px;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #3b82f6;
+    background: #0a0f20;
+    color: #fff;
+}
+
+.save-btn {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    background: #3b82f6;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.save-btn:hover { background: #2563eb; }
+
+.close-panel {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    font-size: 22px;
+    font-weight: bold;
+    color: #fff;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Pet Paradise Value List</h1>
+    <nav>
+        <button id="homeBtn">Home</button>
+        <button id="adminNavBtn">Admin Panel</button>
+    </nav>
+</header>
+
+<div id="totalPets"></div>
+
+<div id="search-container">
+    <input type="text" id="search" placeholder="Search pets...">
+</div>
+
+<div id="loginModal">
+    <div>
+        <span class="close-login">&times;</span>
+        <h2>Admin Login</h2>
+        <input type="text" id="adminUser" placeholder="Username">
+        <input type="password" id="adminPass" placeholder="Password">
+        <button id="loginSubmit">Login</button>
+    </div>
+</div>
+
+<div class="admin-panel" id="adminPanel">
+    <span class="close-panel">&times;</span>
+    <h2>Admin Dashboard</h2>
+    <div id="adminPets"></div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const pets = [
+  { name: "Colossal Moonlight Goat", demand: "Very High", normal: "200k - 300k", golden: "O/C", diamond: "N/A" },
+  { name: "Colossal King Mammoth", demand: "Very High", normal: "150k - 250k", golden: "600k - 1.2m", diamond: "N/A" },
+  { name: "Colossal Kraken", demand: "Very High", normal: "N/A", golden: "N/A", diamond: "N/A" },
+  { name: "Huge Elf Cat", demand: "High", normal: "25k - 40k", golden: "100k - 120k", diamond: "O/C" },
+  { name: "Huge Reindeer", demand: "High", normal: "25k - 30k", golden: "80k - 110k", diamond: "O/C" },
+  { name: "Huge Lucent One", demand: "High", normal: "25k - 30k", golden: "85k - 100k", diamond: "O/C" },
+  { name: "Huge Santa Penguin", demand: "Low", normal: "20k - 25k", golden: "60k - 80k", diamond: "O/C" },
+  { name: "Huge Robot", demand: "Low", normal: "10k - 15k", golden: "30k - 50k", diamond: "O/C" },
+  { name: "Huge Night Gryphon", demand: "Low", normal: "7k - 10k", golden: "30k - 50k", diamond: "O/C" },
+  { name: "Huge Lightning Guardian", demand: "Average", normal: "15k - 20k", golden: "O/C", diamond: "O/C" },
+  { name: "Huge Galactic Bat", demand: "Average", normal: "10k - 15k", golden: "40k - 70k", diamond: "N/A" },
+  { name: "Huge Caracal", demand: "Low", normal: "10k - 15k", golden: "O/C", diamond: "N/A" },
+  { name: "Huge Pug", demand: "Medium", normal: "8k - 12k", golden: "O/C", diamond: "N/A" },
+  { name: "Huge Leprechaun Queen", demand: "Average", normal: "5k - 8k", golden: "16k - 30k", diamond: "80k - 110k" },
+  { name: "Huge Celestial Bull", demand: "Medium", normal: "5k - 10k", golden: "20k - 32k", diamond: "O/C" },
+  { name: "Huge Sandcastle Dragon", demand: "Average", normal: "8k - 10k", golden: "24k - 30k", diamond: "80k - 130k" },
+  { name: "Huge Fathom", demand: "High", normal: "12k - 17k", golden: "32k - 55k", diamond: "N/A" },
+  { name: "Huge Polar Bear", demand: "High", normal: "5k - 8k", golden: "20k - 40k", diamond: "N/A" },
+  { name: "Huge Kraken", demand: "Medium", normal: "5k - 7k", golden: "17k - 30k", diamond: "O/C" },
+  { name: "Huge Disruptor", demand: "Medium", normal: "5k - 9k", golden: "20k - 30k", diamond: "100k - 120k" },
+  { name: "Huge Void Diviner", demand: "Medium", normal: "5k - 6k", golden: "13k - 18k", diamond: "O/C" },
+  { name: "Huge Cyborg Dog", demand: "Average", normal: "6k - 8k", golden: "20k - 30k", diamond: "90k - 120k" },
+  { name: "Huge Galactic Dog", demand: "Medium", normal: "4k - 8k", golden: "15k - 23k", diamond: "O/C" },
+  { name: "Huge Lightning Bull", demand: "Low", normal: "5k - 10k", golden: "30k - 60k", diamond: "O/C" },
+  { name: "Huge Light Spirit", demand: "Medium", normal: "3k - 5k", golden: "12k - 20k", diamond: "O/C" },
+  { name: "Huge Sand Angel", demand: "Average", normal: "2k - 4k", golden: "6k - 8k", diamond: "20k - 25k" },
+  { name: "Huge Fortune Dominus", demand: "Average", normal: "2k - 4k", golden: "7k - 10k", diamond: "25k - 35k" },
+  { name: "Huge Amethyst Dragon", demand: "High", normal: "3k - 5k", golden: "10k - 18k", diamond: "30k - 40k" },
+  { name: "Huge Coin Golem", demand: "Low", normal: "3k - 4.5k", golden: "12k - 25k", diamond: "O/C" },
+  { name: "Huge Amethyst Bunny", demand: "High", normal: "1.5k - 2k", golden: "5k - 8k", diamond: "15k - 20k" },
+  { name: "Huge Leprechaun Fox", demand: "Low", normal: "1k - 1.5k", golden: "3k - 5k", diamond: "8k - 12k" },
+  { name: "Huge Kitsune", demand: "Low", normal: "1k - 2k", golden: "3k - 6k", diamond: "13k - 16k" },
+  { name: "Huge Water Starlord", demand: "Low", normal: "1k - 2k", golden: "3k - 6k", diamond: "12k - 15k" },
+  { name: "Huge Heaven Fox", demand: "Terrible", normal: "N/A", golden: "N/A", diamond: "N/A" },
+  { name: "Huge Obsidian Golem", demand: "Terrible", normal: "1k - 1.5k", golden: "4k - 6k", diamond: "O/C" },
+  { name: "Huge Spider", demand: "Low", normal: "700 - 1k", golden: "2k - 4k", diamond: "10k - 15k" },
+  { name: "Huge Pig", demand: "Terrible", normal: "150 - 400", golden: "1k - 2k", diamond: "5k - 8k" },
+  { name: "Huge Inferno Dragon", demand: "Terrible", normal: "700 - 1k", golden: "3k - 6k", diamond: "10k - 12k" }
+];
+
+const ADMIN_USER = "PPadmin";
+const ADMIN_PASS = "PPaccess78710";
+let isAdmin = false;
+
+function getDemandClass(demand) {
+    demand = demand.toLowerCase();
+    if(demand.includes("very high") || demand.includes("high")) return "high";
+    if(demand.includes("medium") || demand.includes("average")) return "medium";
+    if(demand.includes("low")) return "low";
+    if(demand.includes("terrible")) return "terrible";
+    return "medium";
+}
+
+function render(filter="") {
+    const grid = document.getElementById("grid");
+    grid.innerHTML = "";
+    const filtered = pets.filter(p => p.name.toLowerCase().includes(filter.toLowerCase()));
+    filtered.forEach(pet => {
+        const fileName = pet.name.toLowerCase().replace(/ /g, "-");
+        const imgPath = "images/" + fileName + ".png";
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+            <img src="${imgPath}" onerror="this.style.display='none'">
+            <div class="name">${pet.name}</div>
+            <div class="price">Normal: ${pet.normal}</div>
+            <div class="price">Golden: ${pet.golden}</div>
+            <div class="price">Diamond: ${pet.diamond}</div>
+            <div class="demand-badge ${getDemandClass(pet.demand)}">${pet.demand}</div>
+        `;
+        grid.appendChild(card);
+    });
+    document.getElementById("totalPets").textContent = `Total Pets: ${filtered.length}`;
+}
+
+render();
+
+document.getElementById("search").addEventListener("input", e => render(e.target.value));
+
+const loginModal = document.getElementById("loginModal");
+const adminPanel = document.getElementById("adminPanel");
+
+document.getElementById("adminNavBtn").addEventListener("click", () => {
+    if(isAdmin) { adminPanel.style.display = "block"; renderAdmin(); }
+    else { loginModal.style.display = "flex"; }
+});
+
+document.querySelector(".close-login").addEventListener("click", () => loginModal.style.display = "none");
+document.querySelector(".close-panel").addEventListener("click", () => adminPanel.style.display = "none");
+
+document.getElementById("loginSubmit").addEventListener("click", () => {
+    const user = document.getElementById("adminUser").value;
+    const pass = document.getElementById("adminPass").value;
+    if(user === ADMIN_USER && pass === ADMIN_PASS) {
+        isAdmin = true;
+        loginModal.style.display = "none";
+        adminPanel.style.display = "block";
+        renderAdmin();
+    } else alert("Invalid credentials");
+});
+
+document.getElementById("homeBtn").addEventListener("click", () => adminPanel.style.display = "none");
+
+function renderAdmin() {
+    const container = document.getElementById("adminPets");
+    container.innerHTML = "";
+    pets.forEach(pet => {
+        const card = document.createElement("div");
+        card.className = "pet-admin-card";
+        const fileName = pet.name.toLowerCase().replace(/ /g, "-");
+        const imgPath = "images/" + fileName + ".png";
+        card.innerHTML = `
+            <img src="${imgPath}" onerror="this.style.display='none'">
+            <div class="pet-admin-info">
+                <input value="${pet.name}">
+                <input value="Normal: ${pet.normal}">
+                <input value="Golden: ${pet.golden}">
+                <input value="Diamond: ${pet.diamond}">
+                <input value="Demand: ${pet.demand}">
+                <button class="save-btn">Save</button>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+</script>
+
+</body>
+</html>
